@@ -3,7 +3,7 @@ name: Generate GitHub Metrics
 on:
   schedule:
     - cron: '0 */12 * * *'
-  workflow_dispatch:
+  workflow_dispatch: {}
   push:
     branches:
       - main
@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
         run: |
           npm ci --prefix .github/scripts || npm install --prefix .github/scripts
 
-      - name: Generate custom badges
+      - name: Generate README visuals
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USER: ${{ github.repository_owner }}
@@ -38,8 +38,7 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+            dist/snake.svg?color_snake=#C8B49C&color_dots=#221A16,#3B2C24,#5E4537,#8C6B55,#C8A27E
 
       - name: Publish all to output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
