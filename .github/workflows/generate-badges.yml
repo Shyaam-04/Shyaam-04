@@ -38,7 +38,7 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake.svg?color_snake=#FF6B3D&color_dots=#24150F,#5A2A1A,#A8452A,#F07A45,#FFC48A
+            dist/snake.svg?color_snake=#FF4FD8&color_dots=#161029,#3B2A7A,#6B45D9,#A970FF,#E0B3FF
 
       - name: Publish all to output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0

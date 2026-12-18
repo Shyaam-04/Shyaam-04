@@ -1,6 +1,6 @@
 // Generates every visual on the profile README as self-contained SVGs.
-// Palette is drawn from the profile picture, brightened: espresso background,
-// caramel/amber from the fur, and an ember accent from the warm backdrop.
+// Palette: synthwave purple. Deep indigo-black, violet and lavender,
+// hot-pink accent, electric-cyan highlights.
 //
 //   GITHUB_TOKEN=... node generate-badges.js            -> dist/*.svg (live data)
 //   node generate-badges.js --mock                       -> dist/*.svg (sample data, no network)
@@ -15,16 +15,18 @@ const token = process.env.GITHUB_TOKEN;
 
 // ─── theme ──────────────────────────────────────────────────────────────────
 const T = {
-  bg: '#120C0A',
-  card: '#1A110E',
-  line: '#3A2620',
-  cream: '#FFF1E0',
-  fawn: '#FFC48A',
-  taupe: '#D9A577',
-  muted: '#BBA28C',
-  ember: '#FF6B3D',
+  bg: '#0A0716',
+  card: '#100A20',
+  line: '#2C2152',
+  cream: '#F5F0FF',
+  primary: '#C4A1FF',   // lavender
+  soft: '#9B87F5',      // periwinkle
+  muted: '#A89FD4',
+  accent: '#FF4FD8',    // hot pink
+  cyan: '#3DF2FF',      // electric highlight
+  violet: '#A855FF',
 };
-const LANG_COLORS = ['#FFE0B5', '#FFC48A', '#FF9A5C', '#FF6B3D', '#D9A577', '#8E5B45'];
+const LANG_COLORS = ['#C4A1FF', '#FF4FD8', '#3DF2FF', '#7B5CFF', '#FFB3EC', '#5B4A99'];
 const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif`;
 const MONO = `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace`;
 
@@ -80,7 +82,7 @@ const r = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 function grainDefs(id = 'grain', alpha = 0.09) {
   return `<filter id="${id}" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
-    <feColorMatrix values="0 0 0 0 0.93  0 0 0 0 0.86  0 0 0 0 0.78  ${alpha * 3} 0 0 0 ${-alpha}"/>
+    <feColorMatrix values="0 0 0 0 0.88  0 0 0 0 0.85  0 0 0 0 1  ${alpha * 3} 0 0 0 ${-alpha}"/>
   </filter>`;
 }
 
@@ -90,6 +92,10 @@ function card(w, h, body, { defs = '', style = '', title = '' } = {}) {
   <defs>
     ${grainDefs()}
     <clipPath id="frame"><rect width="${w}" height="${h}" rx="16"/></clipPath>
+    <radialGradient id="cglow" cx="8%" cy="0%" r="85%">
+      <stop offset="0" stop-color="${T.violet}" stop-opacity=".22"/>
+      <stop offset="1" stop-color="${T.violet}" stop-opacity="0"/>
+    </radialGradient>
     ${defs}
   </defs>
   <style>
@@ -99,6 +105,7 @@ function card(w, h, body, { defs = '', style = '', title = '' } = {}) {
   </style>
   <g clip-path="url(#frame)">
     <rect width="${w}" height="${h}" fill="${T.card}"/>
+    <rect width="${w}" height="${h}" fill="url(#cglow)"/>
     <rect width="${w}" height="${h}" filter="url(#grain)"/>
     ${body}
   </g>
@@ -107,7 +114,7 @@ function card(w, h, body, { defs = '', style = '', title = '' } = {}) {
 }
 
 function cardTitle(x, y, label, right = '') {
-  return `<circle cx="${x + 4}" cy="${y - 4}" r="3.5" fill="${T.ember}"/>
+  return `<circle cx="${x + 4}" cy="${y - 4}" r="3.5" fill="${T.accent}"/>
     <text x="${x + 16}" y="${y}" fill="${T.muted}" font-family="${MONO}" font-size="12" letter-spacing="1.5">${esc(label)}</text>
     ${right}`;
 }
@@ -159,7 +166,7 @@ function makeHeader() {
   const roleClips = roles.map((_, i) =>
     `<clipPath id="role${i}"><rect x="${tx}" y="${ty - 24}" width="0" height="34">${anim(roleEvents[i], 'width', 0)}</rect></clipPath>`).join('');
   const roleTexts = roles.map((s, i) =>
-    `<text x="${tx}" y="${ty}" clip-path="url(#role${i})" fill="${T.fawn}" font-family="${MONO}" font-size="${fs_}" textLength="${r(s.length * cw)}" lengthAdjust="spacing">${esc(s)}</text>`).join('');
+    `<text x="${tx}" y="${ty}" clip-path="url(#role${i})" fill="${T.primary}" font-family="${MONO}" font-size="${fs_}" textLength="${r(s.length * cw)}" lengthAdjust="spacing">${esc(s)}</text>`).join('');
 
   // sun stripes (mask), drifting down into the horizon
   const bands = Array.from({ length: 6 }, (_, i) =>
@@ -182,7 +189,7 @@ function makeHeader() {
   const embers = Array.from({ length: 22 }, () => {
     const x = r(cx + (rnd() - 0.5) * 820), rise = r(70 + rnd() * 140), dur = r(3 + rnd() * 4), rad = r(1 + rnd() * 1.8);
     const drift = r((rnd() - 0.5) * 40), begin = r(-rnd() * dur);
-    const col = rnd() > 0.5 ? T.fawn : T.ember;
+    const col = rnd() > 0.5 ? T.cyan : T.accent;
     return `<circle cx="${x}" cy="${HZ}" r="${rad}" fill="${col}" opacity="0">
       <animate attributeName="cy" values="${HZ - 2};${HZ - rise}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
       <animate attributeName="cx" values="${x};${r(x + drift)}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
@@ -190,7 +197,15 @@ function makeHeader() {
     </circle>`;
   }).join('');
 
-  const meta = HEADER.footer.map(esc).join(`  <tspan fill="${T.ember}">/</tspan>  `);
+  // twinkling star field in the upper sky
+  const stars = Array.from({ length: 46 }, () => {
+    const x = r(20 + rnd() * (W - 40)), y = r(14 + rnd() * (HZ - 70)), rad = r(0.5 + rnd() * 1.1);
+    const dur = r(2 + rnd() * 4), begin = r(-rnd() * dur), lo = r(0.1 + rnd() * 0.25);
+    const col = rnd() > 0.75 ? T.cyan : T.cream;
+    return `<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" opacity=".6"><animate attributeName="opacity" values="${lo};1;${lo}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
+  }).join('');
+
+  const meta = HEADER.footer.map(esc).join(`  <tspan fill="${T.accent}">/</tspan>  `);
   const statusX = W - 40 - HEADER.status.length * 8.8 - 14;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(HEADER.name)}: ${esc(roles.join(', '))}">
@@ -199,18 +214,18 @@ function makeHeader() {
     ${grainDefs('grain', 0.07)}
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${T.bg}"/>
-      <stop offset=".45" stop-color="#1E100D"/>
-      <stop offset=".73" stop-color="#4A1A12"/>
+      <stop offset=".45" stop-color="#140A2E"/>
+      <stop offset=".73" stop-color="#3D1170"/>
     </linearGradient>
     <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFE7B8"/>
-      <stop offset=".45" stop-color="#FFB25C"/>
-      <stop offset="1" stop-color="#FF4F2E"/>
+      <stop offset="0" stop-color="#FFE3F8"/>
+      <stop offset=".42" stop-color="#FF5FCF"/>
+      <stop offset="1" stop-color="#7B2FF7"/>
     </linearGradient>
     <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="${T.ember}" stop-opacity=".55"/>
-      <stop offset=".5" stop-color="${T.ember}" stop-opacity=".14"/>
-      <stop offset="1" stop-color="${T.ember}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${T.violet}" stop-opacity=".6"/>
+      <stop offset=".5" stop-color="${T.accent}" stop-opacity=".14"/>
+      <stop offset="1" stop-color="${T.accent}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
@@ -230,7 +245,8 @@ function makeHeader() {
     <linearGradient id="nameFill" gradientUnits="userSpaceOnUse" x1="${cx - 420}" y1="0" x2="${cx + 420}" y2="0">
       <stop offset="0" stop-color="${T.cream}"/>
       <stop offset=".4" stop-color="${T.cream}"/>
-      <stop offset=".5" stop-color="#FFB25C"/>
+      <stop offset=".46" stop-color="${T.accent}"/>
+      <stop offset=".54" stop-color="${T.cyan}"/>
       <stop offset=".6" stop-color="${T.cream}"/>
       <stop offset="1" stop-color="${T.cream}"/>
       <animateTransform attributeName="gradientTransform" type="translate" values="-1000 0;1000 0" dur="6s" repeatCount="indefinite"/>
@@ -243,6 +259,8 @@ function makeHeader() {
   <g clip-path="url(#frame)">
     <rect width="${W}" height="${H}" fill="url(#sky)"/>
 
+    ${stars}
+    <ellipse cx="${cx}" cy="${HZ + 30}" rx="${W * 0.55}" ry="90" fill="${T.accent}" opacity=".16" filter="url(#blur18)"/>
     <circle cx="${cx}" cy="${HZ}" r="${SR * 2.6}" fill="url(#halo)">
       <animate attributeName="opacity" values=".75;1;.75" dur="4s" repeatCount="indefinite"/>
     </circle>
@@ -250,13 +268,13 @@ function makeHeader() {
       <circle cx="${cx}" cy="${HZ}" r="${SR}" fill="url(#sun)" mask="url(#stripes)"/>
     </g>
 
-    <rect x="0" y="${HZ}" width="${W}" height="${H - HZ}" fill="#0F0807"/>
-    <g mask="url(#floorMask)" stroke="${T.ember}" stroke-width="1.3" fill="none">
+    <rect x="0" y="${HZ}" width="${W}" height="${H - HZ}" fill="#07041A"/>
+    <g mask="url(#floorMask)" stroke="${T.violet}" stroke-width="1.3" fill="none">
       ${verts.join('')}
       ${horiz.join('')}
     </g>
-    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="#FFB25C" stroke-width="4" opacity=".6" filter="url(#blur3)"/>
-    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="#FFD49A" stroke-width="1.2"/>
+    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="${T.accent}" stroke-width="5" opacity=".75" filter="url(#blur3)"/>
+    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="#FFC2F0" stroke-width="1.2"/>
 
     ${embers}
 
@@ -265,20 +283,20 @@ function makeHeader() {
 
     <text x="40" y="48" fill="${T.muted}" font-family="${MONO}" font-size="13" letter-spacing="1">~/${esc(username.toLowerCase())}</text>
     <g font-family="${MONO}" font-size="13" letter-spacing="1">
-      <circle cx="${statusX}" cy="44" r="4" fill="${T.ember}"/>
-      <circle cx="${statusX}" cy="44" r="4" fill="none" stroke="${T.ember}" stroke-width="1.5">
+      <circle cx="${statusX}" cy="44" r="4" fill="${T.cyan}"/>
+      <circle cx="${statusX}" cy="44" r="4" fill="none" stroke="${T.cyan}" stroke-width="1.5">
         <animate attributeName="r" values="4;12" dur="2.2s" repeatCount="indefinite"/>
         <animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/>
       </circle>
-      <text x="${W - 40}" y="48" text-anchor="end" fill="${T.fawn}">${esc(HEADER.status)}</text>
+      <text x="${W - 40}" y="48" text-anchor="end" fill="${T.primary}">${esc(HEADER.status)}</text>
     </g>
 
-    <text x="${cx}" y="124" text-anchor="middle" fill="${T.ember}" opacity=".45" filter="url(#blur18)" font-family="${SANS}" font-size="68" font-weight="800" letter-spacing="-2">${esc(HEADER.name)}</text>
+    <text x="${cx}" y="124" text-anchor="middle" fill="${T.violet}" opacity=".6" filter="url(#blur18)" font-family="${SANS}" font-size="68" font-weight="800" letter-spacing="-2">${esc(HEADER.name)}</text>
     <text x="${cx}" y="124" text-anchor="middle" fill="url(#nameFill)" font-family="${SANS}" font-size="68" font-weight="800" letter-spacing="-2">${esc(HEADER.name)}</text>
 
-    <text x="${px0}" y="${ty}" fill="${T.ember}" font-family="${MONO}" font-size="${fs_}">›</text>
+    <text x="${px0}" y="${ty}" fill="${T.accent}" font-family="${MONO}" font-size="${fs_}">›</text>
     ${roleTexts}
-    <rect x="${tx}" y="${ty - 19}" width="11" height="24" fill="${T.ember}">
+    <rect x="${tx}" y="${ty - 19}" width="11" height="24" fill="${T.cyan}">
       ${anim(caretEvents, 'x', tx)}
       <animate attributeName="fill-opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/>
     </rect>
@@ -305,7 +323,7 @@ function makeStats(s) {
   const cells = items.map(([v, label, unit], i) => {
     const x = cols[i % 3], y = rows[Math.floor(i / 3)];
     return `<g class="f" style="animation-delay:${0.15 + i * 0.09}s">
-      <text x="${x}" y="${y}" fill="${T.cream}" font-family="${SANS}" font-size="32" font-weight="700" letter-spacing="-1">${esc(v)}${unit ? `<tspan fill="${T.taupe}" font-size="18" font-weight="600" dx="3">${unit}</tspan>` : ''}</text>
+      <text x="${x}" y="${y}" fill="${T.cream}" font-family="${SANS}" font-size="32" font-weight="700" letter-spacing="-1">${esc(v)}${unit ? `<tspan fill="${T.soft}" font-size="18" font-weight="600" dx="3">${unit}</tspan>` : ''}</text>
       <text x="${x}" y="${y + 22}" fill="${T.muted}" font-family="${MONO}" font-size="10.5" letter-spacing="1.2">${esc(label.toUpperCase())}</text>
     </g>`;
   }).join('');
@@ -343,7 +361,7 @@ function makeLangs(langs) {
   const defs = `<clipPath id="bar"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5">
       <animate attributeName="width" from="0" to="${bw}" dur="1.2s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
     </rect></clipPath>`;
-  const body = `${cardTitle(36, 46, 'LANGUAGES', `<text x="${W - 36}" y="46" text-anchor="end" fill="${T.taupe}" font-family="${MONO}" font-size="11">by bytes, forks excluded</text>`)}
+  const body = `${cardTitle(36, 46, 'LANGUAGES', `<text x="${W - 36}" y="46" text-anchor="end" fill="${T.soft}" font-family="${MONO}" font-size="11">by bytes, forks excluded</text>`)}
     <line x1="36" y1="64" x2="${W - 36}" y2="64" stroke="${T.line}"/>
     <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${T.line}"/>
     <g clip-path="url(#bar)">${segs}</g>
@@ -382,16 +400,21 @@ function makeActivity(weeks, total) {
     lastMonth = m;
     if (i === 0 || i > sums.length - 2) return '';
     const label = new Date(Date.UTC(2000, m, 1)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toLowerCase();
-    return `<text x="${r(x0 + i * step)}" y="${y1 + 30}" text-anchor="middle" fill="${T.taupe}" font-family="${MONO}" font-size="11">${label}</text>
+    return `<text x="${r(x0 + i * step)}" y="${y1 + 30}" text-anchor="middle" fill="${T.soft}" font-family="${MONO}" font-size="11">${label}</text>
       <line x1="${r(x0 + i * step)}" y1="${y1}" x2="${r(x0 + i * step)}" y2="${y1 + 5}" stroke="${T.line}"/>`;
   }).join('');
 
   const grid = [0.5, 1].map((f) => `<line x1="${x0}" y1="${r(y1 - f * (y1 - y0))}" x2="${x1}" y2="${r(y1 - f * (y1 - y0))}" stroke="${T.line}" stroke-dasharray="2 6"/>`).join('');
   const peakLabelAnchor = px > W - 160 ? 'end' : px < 160 ? 'start' : 'middle';
 
-  const defs = `<linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${T.fawn}" stop-opacity=".32"/>
-      <stop offset="1" stop-color="${T.fawn}" stop-opacity="0"/>
+  const defs = `<linearGradient id="stroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${T.violet}"/>
+      <stop offset=".55" stop-color="${T.accent}"/>
+      <stop offset="1" stop-color="${T.cyan}"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${T.violet}" stop-opacity=".38"/>
+      <stop offset="1" stop-color="${T.violet}" stop-opacity="0"/>
     </linearGradient>`;
   const style = `.draw { stroke-dasharray: 1; animation: draw 2.4s cubic-bezier(.4,0,.2,1) both; }
     @keyframes draw { from { stroke-dashoffset: 1; } }
@@ -404,11 +427,11 @@ function makeActivity(weeks, total) {
     ${grid}
     <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="${T.line}"/>
     <path class="fade" d="${area}" fill="url(#area)"/>
-    <path class="draw" pathLength="1" d="${line}" fill="none" stroke="${T.fawn}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="draw" pathLength="1" d="${line}" fill="none" stroke="url(#stroke)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     <g class="fade">
-      <circle class="pulse" cx="${r(px)}" cy="${r(py)}" r="4" fill="none" stroke="${T.ember}" stroke-width="1.5"/>
-      <circle cx="${r(px)}" cy="${r(py)}" r="4.5" fill="${T.ember}" stroke="${T.card}" stroke-width="2"/>
-      <text x="${r(px)}" y="${r(py) - 14}" text-anchor="${peakLabelAnchor}" fill="${T.fawn}" font-family="${MONO}" font-size="11">peak · ${fmt(sums[peakI])}/wk</text>
+      <circle class="pulse" cx="${r(px)}" cy="${r(py)}" r="4" fill="none" stroke="${T.accent}" stroke-width="1.5"/>
+      <circle cx="${r(px)}" cy="${r(py)}" r="4.5" fill="${T.accent}" stroke="${T.card}" stroke-width="2"/>
+      <text x="${r(px)}" y="${r(py) - 14}" text-anchor="${peakLabelAnchor}" fill="${T.primary}" font-family="${MONO}" font-size="11">peak · ${fmt(sums[peakI])}/wk</text>
     </g>
     ${months}`;
   return card(W, H, body, { defs, style, title: `${fmt(total)} contributions in the last year` });
@@ -421,30 +444,36 @@ function makeProject(p, i, meta) {
   let cx = 36;
   const chips = p.stack.map((s) => {
     const w = s.length * chipCw + 22;
-    const g = `<rect x="${r(cx)}" y="158" width="${r(w)}" height="26" rx="13" fill="#24150F" stroke="#4A2C20"/>
-      <text x="${r(cx + 11)}" y="175.5" fill="${T.fawn}" font-family="${MONO}" font-size="11.5" textLength="${r(s.length * chipCw)}" lengthAdjust="spacing">${esc(s)}</text>`;
+    const g = `<rect x="${r(cx)}" y="158" width="${r(w)}" height="26" rx="13" fill="#1A1233" stroke="#3A2D6B"/>
+      <text x="${r(cx + 11)}" y="175.5" fill="${T.primary}" font-family="${MONO}" font-size="11.5" textLength="${r(s.length * chipCw)}" lengthAdjust="spacing">${esc(s)}</text>`;
     cx += w + 8;
     return g;
   }).join('');
   const lines = p.lines.map((l, k) =>
     `<text x="36" y="${114 + k * 22}" fill="${T.cream}" fill-opacity=".82" font-family="${SANS}" font-size="15">${esc(l)}</text>`).join('');
   const metaBits = [];
-  if (meta.language) metaBits.push(`<tspan fill="${T.ember}">●</tspan> ${esc(meta.language)}`);
+  if (meta.language) metaBits.push(`<tspan fill="${T.accent}">●</tspan> ${esc(meta.language)}`);
   metaBits.push(`★ ${fmt(meta.stars)}`);
   const metric = p.metric ? `<g class="f" style="animation-delay:.35s">
-      <text x="${W - 36}" y="132" text-anchor="end" fill="${T.fawn}" font-family="${SANS}" font-size="40" font-weight="700" letter-spacing="-1.5">${esc(p.metric.value)}</text>
+      <text x="${W - 36}" y="132" text-anchor="end" fill="url(#metric)" font-family="${SANS}" font-size="40" font-weight="700" letter-spacing="-1.5">${esc(p.metric.value)}</text>
       <text x="${W - 36}" y="154" text-anchor="end" fill="${T.muted}" font-family="${MONO}" font-size="10.5" letter-spacing="1.2">${esc(p.metric.label.toUpperCase())}</text>
     </g>` : '';
-  const body = `<rect x="0" y="0" width="3" height="${H}" fill="${T.ember}"/>
+  const body = `<rect x="0" y="0" width="4" height="${H}" fill="url(#bar)"/>
     <g class="f">
-      <text x="36" y="44" fill="${T.ember}" font-family="${MONO}" font-size="12" letter-spacing="1.5">${String(i + 1).padStart(2, '0')}<tspan fill="${T.muted}" dx="10">${esc(p.kicker.toUpperCase())}</tspan></text>
-      <text x="${W - 36}" y="44" text-anchor="end" fill="${T.muted}" font-family="${MONO}" font-size="12" xml:space="preserve">${metaBits.join('    ')}    <tspan fill="${T.fawn}">→</tspan></text>
+      <text x="36" y="44" fill="${T.accent}" font-family="${MONO}" font-size="12" letter-spacing="1.5">${String(i + 1).padStart(2, '0')}<tspan fill="${T.muted}" dx="10">${esc(p.kicker.toUpperCase())}</tspan></text>
+      <text x="${W - 36}" y="44" text-anchor="end" fill="${T.muted}" font-family="${MONO}" font-size="12" xml:space="preserve">${metaBits.join('    ')}    <tspan fill="${T.primary}">→</tspan></text>
       <text x="36" y="82" fill="${T.cream}" font-family="${SANS}" font-size="30" font-weight="700" letter-spacing="-.8">${esc(p.title)}</text>
     </g>
     <g class="f" style="animation-delay:.15s">${lines}</g>
     <g class="f" style="animation-delay:.25s">${chips}</g>
     ${metric}`;
-  return card(W, H, body, { title: `${p.title}: ${p.kicker}` });
+  const defs = `<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${T.cyan}"/><stop offset=".5" stop-color="${T.accent}"/><stop offset="1" stop-color="${T.violet}"/>
+    </linearGradient>
+    <linearGradient id="metric" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${T.accent}"/><stop offset="1" stop-color="${T.primary}"/>
+    </linearGradient>`;
+  return card(W, H, body, { defs, title: `${p.title}: ${p.kicker}` });
 }
 
 // ─── data ───────────────────────────────────────────────────────────────────
