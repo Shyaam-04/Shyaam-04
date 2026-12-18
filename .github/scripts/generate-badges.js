@@ -1,6 +1,6 @@
 // Generates every visual on the profile README as self-contained SVGs.
-// Palette is sampled from the profile picture: espresso background,
-// fawn/taupe fur, pixel-black shades, and a single ember accent.
+// Palette is drawn from the profile picture, brightened: espresso background,
+// caramel/amber from the fur, and an ember accent from the warm backdrop.
 //
 //   GITHUB_TOKEN=... node generate-badges.js            -> dist/*.svg (live data)
 //   node generate-badges.js --mock                       -> dist/*.svg (sample data, no network)
@@ -15,24 +15,23 @@ const token = process.env.GITHUB_TOKEN;
 
 // ─── theme ──────────────────────────────────────────────────────────────────
 const T = {
-  bg: '#14100E',
-  card: '#1A1411',
-  line: '#2E241F',
-  cream: '#EDE4D8',
-  fawn: '#C8B49C',
-  taupe: '#8C7B6B',
-  muted: '#968677',
-  ember: '#B4553E',
-  shade: '#0A0706',
+  bg: '#120C0A',
+  card: '#1A110E',
+  line: '#3A2620',
+  cream: '#FFF1E0',
+  fawn: '#FFC48A',
+  taupe: '#D9A577',
+  muted: '#BBA28C',
+  ember: '#FF6B3D',
 };
-const LANG_COLORS = ['#E6D3B8', '#C8B49C', '#A38B74', '#7E6A5A', '#B4553E', '#5A4A40'];
+const LANG_COLORS = ['#FFE0B5', '#FFC48A', '#FF9A5C', '#FF6B3D', '#D9A577', '#8E5B45'];
 const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif`;
 const MONO = `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace`;
 
 // ─── content ────────────────────────────────────────────────────────────────
 const HEADER = {
   name: 'M. Shyaam Karodiya',
-  roles: ['genai backend engineer', 'full-stack developer', 'rag & retrieval systems'],
+  roles: ['genai backend engineer', 'full-stack developer'],
   footer: ['chennai, india', 'cse (iot) @ shiv nadar university', 'open to sde + genai backend roles'],
   status: 'available for internships',
 };
@@ -114,34 +113,14 @@ function cardTitle(x, y, label, right = '') {
 }
 
 // ─── header ─────────────────────────────────────────────────────────────────
-function shadesPixels() {
-  // 24 x 4 pixel-art sunglasses, a nod to the avatar
-  const px = [];
-  for (let c = 0; c < 24; c++) px.push([c, 0, 'k']);
-  const lens = [
-    [1, 10, 13, 22],
-    [1, 10, 13, 22],
-    [2, 9, 14, 21],
-  ];
-  lens.forEach(([a, b, c2, d], i) => {
-    for (let c = a; c <= b; c++) px.push([c, i + 1, 'k']);
-    for (let c = c2; c <= d; c++) px.push([c, i + 1, 'k']);
-  });
-  const shine = [[2, 1], [3, 1], [3, 2], [4, 2], [14, 1], [15, 1], [15, 2], [16, 2]];
-  return px.map(([c, row, k]) =>
-    shine.some(([sc, sr]) => sc === c && sr === row) ? [c, row, 'w'] : [c, row, k]);
-}
-
+// Retro sunset: striped sun on the horizon, a perspective grid scrolling
+// toward the viewer, embers rising, a shimmer across the name, typed roles.
 function makeHeader() {
   const W = 1200, H = 400, cx = W / 2;
-  const u = 9;
-  const gw = 24 * u;
-  const gx = cx - gw / 2, gy = 96;
-  const pixels = shadesPixels();
-  const glassRects = pixels.map(([c, row, k]) =>
-    `<rect x="${gx + c * u}" y="${gy + row * u}" width="${u}" height="${u}" fill="${k === 'w' ? T.cream : T.shade}"/>`).join('');
-  const lensClip = pixels.filter(([, row]) => row > 0)
-    .map(([c, row]) => `<rect x="${gx + c * u}" y="${gy + row * u}" width="${u}" height="${u}"/>`).join('');
+  const HZ = 292;          // horizon
+  const SR = 96;           // sun radius
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
   // typing timeline
   const fs_ = 22, cw = 13.2;
@@ -150,23 +129,21 @@ function makeHeader() {
   const lineW = (maxLen + 2) * cw;
   const px0 = cx - lineW / 2;
   const tx = px0 + 2 * cw;
-  const ty = 290;
-  const TYPE = 0.075, DEL = 0.03, HOLD = 2.2, GAP = 0.35;
+  const ty = 180;
+  const TYPE = 0.075, DEL = 0.03, HOLD = 2.4, GAP = 0.4;
   const slots = roles.map((s) => s.length * TYPE + HOLD + s.length * DEL + GAP);
   const total = slots.reduce((a, b) => a + b, 0);
-
-  const caretEvents = []; // [t, x]
+  const caretEvents = [];
   const roleEvents = roles.map(() => []);
   let t = 0;
   roles.forEach((s, i) => {
     const ev = roleEvents[i];
-    for (let k = 1; k <= s.length; k++) { ev.push([t + (k - 1) * TYPE, k * cw]); }
+    for (let k = 1; k <= s.length; k++) ev.push([t + (k - 1) * TYPE, k * cw]);
     let td = t + s.length * TYPE + HOLD;
     for (let k = s.length - 1; k >= 0; k--) { ev.push([td, k * cw]); td += DEL; }
     ev.forEach(([et, w]) => caretEvents.push([et, tx + w]));
     t += slots[i];
   });
-
   const anim = (events, attr, start) => {
     const pts = [[0, start], ...events.filter(([et]) => et > 0)];
     if (events.length && events[0][0] === 0) pts[0] = [0, events[0][1]];
@@ -179,70 +156,134 @@ function makeHeader() {
     }
     return `<animate attributeName="${attr}" dur="${r(total)}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kt.join(';')}" values="${vals.join(';')}"/>`;
   };
-
   const roleClips = roles.map((_, i) =>
     `<clipPath id="role${i}"><rect x="${tx}" y="${ty - 24}" width="0" height="34">${anim(roleEvents[i], 'width', 0)}</rect></clipPath>`).join('');
   const roleTexts = roles.map((s, i) =>
     `<text x="${tx}" y="${ty}" clip-path="url(#role${i})" fill="${T.fawn}" font-family="${MONO}" font-size="${fs_}" textLength="${r(s.length * cw)}" lengthAdjust="spacing">${esc(s)}</text>`).join('');
 
-  // footer meta row
+  // sun stripes (mask), drifting down into the horizon
+  const bands = Array.from({ length: 6 }, (_, i) =>
+    `<rect x="${cx - SR}" y="${r(HZ - 60 + i * 11)}" width="${SR * 2}" height="${r(1 + i * 1.3)}" fill="#000"/>`).join('');
+
+  // grid: verticals converge to the vanishing point; horizontals scroll toward us
+  const verts = [];
+  for (let k = -18; k <= 18; k++) verts.push(`<line x1="${cx}" y1="${HZ}" x2="${cx + k * 95}" y2="${H + 30}"/>`);
+  const yAt = (d) => (d <= 0.12 ? H + 40 : Math.min(H + 40, HZ + ((H - HZ) * 0.95) / d));
+  const N = 10, S = 16, GD = 1.4;
+  const horiz = [];
+  for (let k = 1; k <= N; k++) {
+    const vals = [], kts = [];
+    for (let j = 0; j <= S; j++) { vals.push(r(yAt(k - j / S))); kts.push(r(j / S, 4)); }
+    const a = (attr) => `<animate attributeName="${attr}" dur="${GD}s" repeatCount="indefinite" keyTimes="${kts.join(';')}" values="${vals.join(';')}"/>`;
+    horiz.push(`<line x1="0" x2="${W}" y1="${vals[0]}" y2="${vals[0]}">${a('y1')}${a('y2')}</line>`);
+  }
+
+  // embers
+  const embers = Array.from({ length: 22 }, () => {
+    const x = r(cx + (rnd() - 0.5) * 820), rise = r(70 + rnd() * 140), dur = r(3 + rnd() * 4), rad = r(1 + rnd() * 1.8);
+    const drift = r((rnd() - 0.5) * 40), begin = r(-rnd() * dur);
+    const col = rnd() > 0.5 ? T.fawn : T.ember;
+    return `<circle cx="${x}" cy="${HZ}" r="${rad}" fill="${col}" opacity="0">
+      <animate attributeName="cy" values="${HZ - 2};${HZ - rise}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="${x};${r(x + drift)}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;.8;0" keyTimes="0;.15;.6;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
+    </circle>`;
+  }).join('');
+
   const meta = HEADER.footer.map(esc).join(`  <tspan fill="${T.ember}">/</tspan>  `);
+  const statusX = W - 40 - HEADER.status.length * 8.8 - 14;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(HEADER.name)}: ${esc(roles.join(', '))}">
   <title>${esc(HEADER.name)}</title>
   <defs>
-    ${grainDefs('grain', 0.11)}
-    <radialGradient id="glow" cx="50%" cy="38%" r="65%">
-      <stop offset="0" stop-color="#3A221B"/>
-      <stop offset=".55" stop-color="#1D1512"/>
-      <stop offset="1" stop-color="${T.bg}"/>
-    </radialGradient>
-    <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${T.cream}" stop-opacity="0"/>
-      <stop offset=".5" stop-color="${T.cream}" stop-opacity=".35"/>
-      <stop offset="1" stop-color="${T.cream}" stop-opacity="0"/>
+    ${grainDefs('grain', 0.07)}
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${T.bg}"/>
+      <stop offset=".45" stop-color="#1E100D"/>
+      <stop offset=".73" stop-color="#4A1A12"/>
     </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE7B8"/>
+      <stop offset=".45" stop-color="#FFB25C"/>
+      <stop offset="1" stop-color="#FF4F2E"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="${T.ember}" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="${T.ember}" stop-opacity=".14"/>
+      <stop offset="1" stop-color="${T.ember}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="floorMask"><rect x="0" y="${HZ}" width="${W}" height="${H - HZ}" fill="url(#floorFade)"/></mask>
+    <linearGradient id="footFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${T.bg}" stop-opacity="0"/>
+      <stop offset="1" stop-color="${T.bg}" stop-opacity=".92"/>
+    </linearGradient>
+    <mask id="stripes">
+      <rect x="${cx - SR}" y="${HZ - SR}" width="${SR * 2}" height="${SR}" fill="#fff"/>
+      <g>${bands}<animateTransform attributeName="transform" type="translate" values="0 0;0 11" dur="1.4s" repeatCount="indefinite"/></g>
+    </mask>
+    <clipPath id="sky-only"><rect width="${W}" height="${HZ}"/></clipPath>
+    <linearGradient id="nameFill" gradientUnits="userSpaceOnUse" x1="${cx - 420}" y1="0" x2="${cx + 420}" y2="0">
+      <stop offset="0" stop-color="${T.cream}"/>
+      <stop offset=".4" stop-color="${T.cream}"/>
+      <stop offset=".5" stop-color="#FFB25C"/>
+      <stop offset=".6" stop-color="${T.cream}"/>
+      <stop offset="1" stop-color="${T.cream}"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-1000 0;1000 0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="blur18" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="blur3" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
     <clipPath id="frame"><rect width="${W}" height="${H}" rx="20"/></clipPath>
-    <clipPath id="lens">${lensClip}</clipPath>
     ${roleClips}
   </defs>
   <g clip-path="url(#frame)">
-    <rect width="${W}" height="${H}" fill="url(#glow)"/>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/>
+
+    <circle cx="${cx}" cy="${HZ}" r="${SR * 2.6}" fill="url(#halo)">
+      <animate attributeName="opacity" values=".75;1;.75" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <g clip-path="url(#sky-only)">
+      <circle cx="${cx}" cy="${HZ}" r="${SR}" fill="url(#sun)" mask="url(#stripes)"/>
+    </g>
+
+    <rect x="0" y="${HZ}" width="${W}" height="${H - HZ}" fill="#0F0807"/>
+    <g mask="url(#floorMask)" stroke="${T.ember}" stroke-width="1.3" fill="none">
+      ${verts.join('')}
+      ${horiz.join('')}
+    </g>
+    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="#FFB25C" stroke-width="4" opacity=".6" filter="url(#blur3)"/>
+    <line x1="0" y1="${HZ}" x2="${W}" y2="${HZ}" stroke="#FFD49A" stroke-width="1.2"/>
+
+    ${embers}
+
     <rect width="${W}" height="${H}" filter="url(#grain)"/>
+    <rect x="0" y="${H - 70}" width="${W}" height="70" fill="url(#footFade)"/>
 
     <text x="40" y="48" fill="${T.muted}" font-family="${MONO}" font-size="13" letter-spacing="1">~/${esc(username.toLowerCase())}</text>
     <g font-family="${MONO}" font-size="13" letter-spacing="1">
-      <circle cx="${W - 40 - HEADER.status.length * 8.8 - 14}" cy="44" r="4" fill="${T.ember}"/>
-      <circle cx="${W - 40 - HEADER.status.length * 8.8 - 14}" cy="44" r="4" fill="none" stroke="${T.ember}" stroke-width="1.5">
+      <circle cx="${statusX}" cy="44" r="4" fill="${T.ember}"/>
+      <circle cx="${statusX}" cy="44" r="4" fill="none" stroke="${T.ember}" stroke-width="1.5">
         <animate attributeName="r" values="4;12" dur="2.2s" repeatCount="indefinite"/>
         <animate attributeName="opacity" values=".9;0" dur="2.2s" repeatCount="indefinite"/>
       </circle>
       <text x="${W - 40}" y="48" text-anchor="end" fill="${T.fawn}">${esc(HEADER.status)}</text>
     </g>
 
-    <g>
-      <animateTransform attributeName="transform" type="translate" dur="1.1s" begin="0s" fill="freeze"
-        values="0 -240; 0 0; 0 -10; 0 0" keyTimes="0; .62; .8; 1" calcMode="spline"
-        keySplines=".55 0 .9 .45; .2 .6 .4 1; .55 0 .9 .45"/>
-      ${glassRects}
-      <g clip-path="url(#lens)">
-        <rect x="${gx - 80}" y="${gy}" width="60" height="${4 * u}" fill="url(#glint)" transform="skewX(-20)">
-          <animate attributeName="x" values="${gx - 80};${gx - 80};${gx + gw + 60}" keyTimes="0;.7;1" dur="4.5s" begin="1.4s" repeatCount="indefinite"/>
-        </rect>
-      </g>
-    </g>
-
-    <text x="${cx}" y="226" text-anchor="middle" fill="${T.cream}" font-family="${SANS}" font-size="70" font-weight="700" letter-spacing="-2">${esc(HEADER.name)}</text>
+    <text x="${cx}" y="124" text-anchor="middle" fill="${T.ember}" opacity=".45" filter="url(#blur18)" font-family="${SANS}" font-size="68" font-weight="800" letter-spacing="-2">${esc(HEADER.name)}</text>
+    <text x="${cx}" y="124" text-anchor="middle" fill="url(#nameFill)" font-family="${SANS}" font-size="68" font-weight="800" letter-spacing="-2">${esc(HEADER.name)}</text>
 
     <text x="${px0}" y="${ty}" fill="${T.ember}" font-family="${MONO}" font-size="${fs_}">›</text>
     ${roleTexts}
-    <rect x="${tx}" y="${ty - 19}" width="11" height="24" fill="${T.fawn}" opacity=".9">
+    <rect x="${tx}" y="${ty - 19}" width="11" height="24" fill="${T.ember}">
       ${anim(caretEvents, 'x', tx)}
       <animate attributeName="fill-opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/>
     </rect>
 
-    <line x1="40" y1="338" x2="${W - 40}" y2="338" stroke="${T.line}"/>
-    <text x="${cx}" y="368" text-anchor="middle" fill="${T.muted}" font-family="${MONO}" font-size="13" letter-spacing="1" xml:space="preserve">${meta}</text>
+    <text x="${cx}" y="${H - 22}" text-anchor="middle" fill="${T.cream}" fill-opacity=".8" font-family="${MONO}" font-size="13" letter-spacing="1" xml:space="preserve">${meta}</text>
   </g>
   <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="19.5" fill="none" stroke="${T.line}"/>
 </svg>`;
@@ -380,7 +421,7 @@ function makeProject(p, i, meta) {
   let cx = 36;
   const chips = p.stack.map((s) => {
     const w = s.length * chipCw + 22;
-    const g = `<rect x="${r(cx)}" y="158" width="${r(w)}" height="26" rx="13" fill="#231B17" stroke="#3A2E27"/>
+    const g = `<rect x="${r(cx)}" y="158" width="${r(w)}" height="26" rx="13" fill="#24150F" stroke="#4A2C20"/>
       <text x="${r(cx + 11)}" y="175.5" fill="${T.fawn}" font-family="${MONO}" font-size="11.5" textLength="${r(s.length * chipCw)}" lengthAdjust="spacing">${esc(s)}</text>`;
     cx += w + 8;
     return g;
