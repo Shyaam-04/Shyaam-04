@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="270" viewBox="0 0 984 270" role="img" aria-label="209 contributions in the last year">
+  <title>209 contributions in the last year</title>
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.88  0 0 0 0 0.85  0 0 0 0 1  0.27 0 0 0 -0.09"/>
+  </filter>
+    <clipPath id="frame"><rect width="984" height="270" rx="16"/></clipPath>
+    <radialGradient id="cglow" cx="8%" cy="0%" r="85%">
+      <stop offset="0" stop-color="#A855FF" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#A855FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A855FF"/>
+      <stop offset=".55" stop-color="#FF4FD8"/>
+      <stop offset="1" stop-color="#3DF2FF"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A855FF" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#A855FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .f { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    .draw { stroke-dasharray: 1; animation: draw 2.4s cubic-bezier(.4,0,.2,1) both; }
+    @keyframes draw { from { stroke-dashoffset: 1; } }
+    .fade { animation: fade 1.6s ease .6s both; }
+    @keyframes fade { from { opacity: 0; } }
+    .pulse { animation: pulse 2.4s ease-out 2.4s infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(3.2); opacity: 0; } }
+  </style>
+  <g clip-path="url(#frame)">
+    <rect width="984" height="270" fill="#100A20"/>
+    <rect width="984" height="270" fill="url(#cglow)"/>
+    <rect width="984" height="270" filter="url(#grain)"/>
+    <circle cx="40" cy="42" r="3.5" fill="#FF4FD8"/>
+    <text x="52" y="46" fill="#A89FD4" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1.5">CONTRIBUTIONS · LAST 12 MONTHS</text>
+    <text x="948" y="47" text-anchor="end" fill="#F5F0FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" font-weight="700">209<tspan fill="#A89FD4" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" dx="8" letter-spacing="1.2">TOTAL</tspan></text>
+    <line x1="36" y1="153" x2="948" y2="153" stroke="#2C2152" stroke-dasharray="2 6"/><line x1="36" y1="92" x2="948" y2="92" stroke="#2C2152" stroke-dasharray="2 6"/>
+    <line x1="36" y1="214" x2="948" y2="214" stroke="#2C2152"/>
+    <path class="fade" d="M36,200.06 C38.92,202.38 47.69,211.68 53.54,214 C59.38,214 65.23,214 71.08,214 C76.92,214 82.77,214 88.62,214 C94.46,214 100.31,214 106.15,214 C112,214 117.85,214 123.69,214 C129.54,214 135.38,214 141.23,214 C147.08,214 152.92,214 158.77,214 C164.62,214 170.46,214 176.31,214 C182.15,214 188,214 193.85,214 C199.69,214 205.54,214 211.38,214 C217.23,211.68 223.08,204.7 228.92,200.06 C234.77,195.41 240.62,184.37 246.46,186.11 C252.31,187.86 258.15,205.87 264,210.51 C269.85,214 275.69,214 281.54,214 C287.38,205.29 293.23,158.23 299.08,158.23 C304.92,158.23 310.77,204.7 316.62,214 C322.46,214 328.31,214 334.15,214 C340,214 345.85,214 351.69,214 C357.54,213.42 363.38,211.1 369.23,210.51 C375.08,209.93 380.92,210.51 386.77,210.51 C392.62,210.51 398.46,210.51 404.31,210.51 C410.15,210.51 416,211.68 421.85,210.51 C427.69,209.35 433.54,205.29 439.38,203.54 C445.23,201.8 451.08,198.31 456.92,200.06 C462.77,201.8 468.62,211.68 474.46,214 C480.31,214 486.15,214 492,214 C497.85,214 503.69,214 509.54,214 C515.38,214 521.23,214 527.08,214 C532.92,212.84 538.77,207.03 544.62,207.03 C550.46,207.03 556.31,214 562.15,214 C568,211.1 573.85,196.57 579.69,189.6 C585.54,182.63 591.38,168.1 597.23,172.17 C603.08,176.24 608.92,207.03 614.77,214 C620.62,214 626.46,214 632.31,214 C638.15,208.19 644,179.14 649.85,179.14 C655.69,179.14 661.54,208.19 667.38,214 C673.23,214 679.08,214 684.92,214 C690.77,212.84 696.62,208.77 702.46,207.03 C708.31,205.29 714.15,202.38 720,203.54 C725.85,204.7 731.69,212.26 737.54,214 C743.38,214 749.23,214 755.08,214 C760.92,214 766.77,214 772.62,214 C778.46,207.03 784.31,180.89 790.15,172.17 C796,163.46 801.85,169.27 807.69,161.71 C813.54,154.16 819.38,118.14 825.23,126.86 C831.08,135.57 836.92,199.48 842.77,214 C848.62,214 854.46,214 860.31,214 C866.15,214 872,214 877.85,214 C883.69,198.9 889.54,143.7 895.38,123.37 C901.23,103.04 907.08,79.22 912.92,92 C918.77,104.78 924.62,186.7 930.46,200.06 C936.31,213.42 945.08,176.82 948,172.17 L948,214 L36,214 Z" fill="url(#area)"/>
+    <path class="draw" pathLength="1" d="M36,200.06 C38.92,202.38 47.69,211.68 53.54,214 C59.38,214 65.23,214 71.08,214 C76.92,214 82.77,214 88.62,214 C94.46,214 100.31,214 106.15,214 C112,214 117.85,214 123.69,214 C129.54,214 135.38,214 141.23,214 C147.08,214 152.92,214 158.77,214 C164.62,214 170.46,214 176.31,214 C182.15,214 188,214 193.85,214 C199.69,214 205.54,214 211.38,214 C217.23,211.68 223.08,204.7 228.92,200.06 C234.77,195.41 240.62,184.37 246.46,186.11 C252.31,187.86 258.15,205.87 264,210.51 C269.85,214 275.69,214 281.54,214 C287.38,205.29 293.23,158.23 299.08,158.23 C304.92,158.23 310.77,204.7 316.62,214 C322.46,214 328.31,214 334.15,214 C340,214 345.85,214 351.69,214 C357.54,213.42 363.38,211.1 369.23,210.51 C375.08,209.93 380.92,210.51 386.77,210.51 C392.62,210.51 398.46,210.51 404.31,210.51 C410.15,210.51 416,211.68 421.85,210.51 C427.69,209.35 433.54,205.29 439.38,203.54 C445.23,201.8 451.08,198.31 456.92,200.06 C462.77,201.8 468.62,211.68 474.46,214 C480.31,214 486.15,214 492,214 C497.85,214 503.69,214 509.54,214 C515.38,214 521.23,214 527.08,214 C532.92,212.84 538.77,207.03 544.62,207.03 C550.46,207.03 556.31,214 562.15,214 C568,211.1 573.85,196.57 579.69,189.6 C585.54,182.63 591.38,168.1 597.23,172.17 C603.08,176.24 608.92,207.03 614.77,214 C620.62,214 626.46,214 632.31,214 C638.15,208.19 644,179.14 649.85,179.14 C655.69,179.14 661.54,208.19 667.38,214 C673.23,214 679.08,214 684.92,214 C690.77,212.84 696.62,208.77 702.46,207.03 C708.31,205.29 714.15,202.38 720,203.54 C725.85,204.7 731.69,212.26 737.54,214 C743.38,214 749.23,214 755.08,214 C760.92,214 766.77,214 772.62,214 C778.46,207.03 784.31,180.89 790.15,172.17 C796,163.46 801.85,169.27 807.69,161.71 C813.54,154.16 819.38,118.14 825.23,126.86 C831.08,135.57 836.92,199.48 842.77,214 C848.62,214 854.46,214 860.31,214 C866.15,214 872,214 877.85,214 C883.69,198.9 889.54,143.7 895.38,123.37 C901.23,103.04 907.08,79.22 912.92,92 C918.77,104.78 924.62,186.7 930.46,200.06 C936.31,213.42 945.08,176.82 948,172.17" fill="none" stroke="url(#stroke)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <g class="fade">
+      <circle class="pulse" cx="912.92" cy="92" r="4" fill="none" stroke="#FF4FD8" stroke-width="1.5"/>
+      <circle cx="912.92" cy="92" r="4.5" fill="#FF4FD8" stroke="#100A20" stroke-width="2"/>
+      <text x="912.92" y="78" text-anchor="end" fill="#C4A1FF" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">peak · 35/wk</text>
+    </g>
+    <text x="53.54" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">jan</text>
+      <line x1="53.54" y1="214" x2="53.54" y2="219" stroke="#2C2152"/><text x="123.69" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">feb</text>
+      <line x1="123.69" y1="214" x2="123.69" y2="219" stroke="#2C2152"/><text x="193.85" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">mar</text>
+      <line x1="193.85" y1="214" x2="193.85" y2="219" stroke="#2C2152"/><text x="281.54" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">apr</text>
+      <line x1="281.54" y1="214" x2="281.54" y2="219" stroke="#2C2152"/><text x="351.69" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">may</text>
+      <line x1="351.69" y1="214" x2="351.69" y2="219" stroke="#2C2152"/><text x="439.38" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">jun</text>
+      <line x1="439.38" y1="214" x2="439.38" y2="219" stroke="#2C2152"/><text x="509.54" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">jul</text>
+      <line x1="509.54" y1="214" x2="509.54" y2="219" stroke="#2C2152"/><text x="579.69" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">aug</text>
+      <line x1="579.69" y1="214" x2="579.69" y2="219" stroke="#2C2152"/><text x="667.38" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">sep</text>
+      <line x1="667.38" y1="214" x2="667.38" y2="219" stroke="#2C2152"/><text x="737.54" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">oct</text>
+      <line x1="737.54" y1="214" x2="737.54" y2="219" stroke="#2C2152"/><text x="807.69" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">nov</text>
+      <line x1="807.69" y1="214" x2="807.69" y2="219" stroke="#2C2152"/><text x="895.38" y="244" text-anchor="middle" fill="#9B87F5" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11">dec</text>
+      <line x1="895.38" y1="214" x2="895.38" y2="219" stroke="#2C2152"/>
+  </g>
+  <rect x=".5" y=".5" width="983" height="269" rx="15.5" fill="none" stroke="#2C2152"/>
+</svg>
